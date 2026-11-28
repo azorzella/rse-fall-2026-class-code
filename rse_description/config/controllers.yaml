@@ -1,0 +1,41 @@
+# Controller names, types, and joints match Kinova's ros2_kortex config for the
+# Gen3 lite, so MoveIt (and student code) sees the same interfaces in
+# simulation and on the lab's real arm.
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gen3_lite_2f_gripper_controller:
+      type: position_controllers/GripperActionController
+
+# Arm: control_msgs/action/FollowJointTrajectory on
+#   /joint_trajectory_controller/follow_joint_trajectory
+joint_trajectory_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 1.0
+
+# Gripper: control_msgs/action/GripperCommand on
+#   /gen3_lite_2f_gripper_controller/gripper_cmd
+# position 0.0 = open, 0.85 = closed. allow_stalling lets a grasp succeed
+# when the fingers stop on an object before reaching the commanded position.
+gen3_lite_2f_gripper_controller:
+  ros__parameters:
+    joint: right_finger_bottom_joint
+    allow_stalling: true
+    stall_timeout: 0.5
+    stall_velocity_threshold: 0.01
+    goal_tolerance: 0.02
