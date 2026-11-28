@@ -18,6 +18,30 @@ for the gripper.
 | `ready` | Gripper pointing down about 0.42 m ahead of `base_link` and 1.08 m up, above a table. |
 | `vertical` | All zeros: arm straight up. |
 
+## Install
+
+The manipulator needs packages the base robot didn't: ros2_control and its
+Gazebo plugin, the arm and gripper controllers, the `ros2 control`
+command-line tools, and MoveIt. On a ROS 2 Jazzy machine already set up for
+the base robot, install them with:
+
+```bash
+sudo apt install \
+  ros-jazzy-gz-ros2-control \
+  ros-jazzy-controller-manager \
+  ros-jazzy-ros2-controllers \
+  ros-jazzy-gripper-controllers \
+  ros-jazzy-ros2controlcli \
+  ros-jazzy-moveit
+```
+
+`rse_gazebo/scripts/install_dependencies.sh` installs these along with
+everything the base robot needs.
+
+After launching, `ros2 control list_controllers` should show three active
+controllers. If the arm or gripper controller fails to spawn with its class
+missing from "Available classes", the controller packages aren't installed.
+
 ## Run
 
 ```bash
