@@ -30,12 +30,14 @@ joint_trajectory_controller:
 
 # Gripper: control_msgs/action/GripperCommand on
 #   /gen3_lite_2f_gripper_controller/gripper_cmd
-# position 0.0 = open, 0.85 = closed. allow_stalling lets a grasp succeed
-# when the fingers stop on an object before reaching the commanded position.
+# Parallel jaws: position is meters of travel per finger, 0.0 = open
+# (0.11 m between pads), 0.05 = closed. A 5 cm cube is gripped at about 0.03.
+# allow_stalling lets a grasp succeed when the fingers stop on an object
+# before reaching the commanded position.
 gen3_lite_2f_gripper_controller:
   ros__parameters:
     joint: right_finger_bottom_joint
     allow_stalling: true
     stall_timeout: 0.5
-    stall_velocity_threshold: 0.01
-    goal_tolerance: 0.02
+    stall_velocity_threshold: 0.002
+    goal_tolerance: 0.002

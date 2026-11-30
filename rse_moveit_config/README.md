@@ -9,8 +9,10 @@ simulator also targets the lab's real Gen3 lite.
 | `arm` | `joint_1`..`joint_6`, chain `arm_base_link` -> `tool_frame` |
 | `gripper` | `right_finger_bottom_joint` (actuated), `left_finger_bottom_joint` (mimic) |
 
-Named states: `stow`, `ready`, and `vertical` for the arm; `open` and `close`
-for the gripper.
+Named states: `stow`, `ready`, and `vertical` for the arm; `open` (0.0) and
+`close` (0.05) for the gripper. The simulated gripper is a parallel jaw, so its
+values are meters of travel per finger (see `rse_description`); use the names
+rather than raw values so code carries over to the real arm.
 
 | State | Use |
 |---|---|

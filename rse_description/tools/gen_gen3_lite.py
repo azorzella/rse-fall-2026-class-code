@@ -51,7 +51,9 @@ out=['''<?xml version="1.0"?>
      kortex_description, so joint values, MoveIt group names, controller names,
      and tool_frame mean the same thing here as on the lab's real Gen3 lite.
      Only the geometry is simplified: each link is a cylinder between its
-     joints, and each finger is one rigid link instead of two.
+     joints. The gripper is the exception: it is a parallel-jaw stand-in
+     (prismatic fingers) for Kinova's pivoting fingers. See the gripper
+     section of the generator for why.
 
      The one name that differs: Kinova calls the arm's mounting link
      base_link, which is already the mobile base, so here it is arm_base_link.
@@ -90,23 +92,42 @@ out.append('''    <link name="end_effector_link">
       <origin xyz="0 0 0.130" rpy="0 0 1.57079632679"/>
     </joint>
 ''')
-# fingers: Kinova pivot frames and limits; one rigid link along the pivot->distal direction
-for side,o,r,ax,d in [("right","0 -0.030501 0.070003","1.571 0.611 1.571","0 0 -1",(-0.045636,0.020423)),
-                      ("left","0 0.0305 0.070003","-1.571 0.611 -1.571","0 0 1",(-0.045636,-0.020423))]:
-    u=np.array(d)/np.hypot(*d); Lf=0.072; yaw=np.arctan2(u[1],u[0]); cx,cy=u*Lf/2
-    org=f'<origin xyz="{f(cx)} {f(cy)} 0" rpy="0 0 {f(yaw)}"/>'
-    geom='<box size="0.072 0.012 0.022"/>'
-    mimic='' if side=="right" else '\n      <mimic joint="right_finger_bottom_joint" multiplier="1.0" offset="0.0"/>'
+# Gripper: a parallel-jaw stand-in for Kinova's pivoting fingers.
+#
+# The real Gen3 lite fingers rotate, so their pads swing through an arc and
+# only sit parallel at one opening. On a box that means edge contact, and
+# squeezing wedges the object out of the grip. In simulation that makes
+# grasps wobbly and machine-dependent, so here each finger is a flat pad on a
+# prismatic joint, and the pads stay parallel at every opening.
+#
+# Joint names (and so the controller and MoveIt group) match Kinova's; only
+# the joint type and units differ: meters of travel per finger, not radians.
+#   0.00 = open:   0.11 m between pads
+#   0.03 = touching a 5 cm cube
+#   0.05 = closed: 0.01 m between pads
+# Each pad pushes with at most 10 N (the effort limit), a firm but gentle grip.
+# Pads run from 0.075 to 0.14 m out from the flange: clear of the palm, and
+# tips 1 cm past tool_frame (0.13), so a cube grasped at its center keeps the
+# tips off the table.
+PAD = (0.025, 0.012, 0.065)         # x (width), y (thickness), z (length)
+PAD_Z = 0.1075                      # pad center along the gripper axis
+OPEN_GAP, STROKE = 0.11, 0.05
+pad_y = OPEN_GAP / 2 + PAD[1] / 2   # pad center when open
+m = 0.03
+I = [m / 12 * (PAD[1]**2 + PAD[2]**2), m / 12 * (PAD[0]**2 + PAD[2]**2), m / 12 * (PAD[0]**2 + PAD[1]**2)]
+geom = f'<box size="{PAD[0]} {PAD[1]} {PAD[2]}"/>'
+for side, sign in [("right", -1), ("left", 1)]:
+    mimic = '' if side == "right" else '\n      <mimic joint="right_finger_bottom_joint" multiplier="1.0" offset="0.0"/>'
     out.append(f'''    <link name="{side}_finger_prox_link">
-      <visual>{org}<geometry>{geom}</geometry><material name="arm_white"/></visual>
-      <collision>{org}<geometry>{geom}</geometry></collision>
-      <inertial>{org}<mass value="0.03"/><inertia ixx="2e-6" ixy="0" ixz="0" iyy="1.4e-5" iyz="0" izz="1.4e-5"/></inertial>
+      <visual><geometry>{geom}</geometry><material name="arm_white"/></visual>
+      <collision><geometry>{geom}</geometry></collision>
+      <inertial><mass value="{m}"/><inertia ixx="{I[0]:.3e}" ixy="0" ixz="0" iyy="{I[1]:.3e}" iyz="0" izz="{I[2]:.3e}"/></inertial>
     </link>
-    <joint name="{side}_finger_bottom_joint" type="revolute">{mimic}
+    <joint name="{side}_finger_bottom_joint" type="prismatic">{mimic}
       <parent link="end_effector_link"/><child link="{side}_finger_prox_link"/>
-      <origin xyz="{o}" rpy="{r}"/><axis xyz="{ax}"/>
-      <!-- 0 = open, 0.85 = closed -->
-      <limit lower="0.0" upper="0.85" effort="10" velocity="0.6"/>
+      <origin xyz="0 {f(sign * pad_y)} {PAD_Z}"/><axis xyz="0 {-sign} 0"/>
+      <!-- meters of travel toward the center: 0 = open, {STROKE} = closed -->
+      <limit lower="0.0" upper="{STROKE}" effort="10" velocity="0.1"/>
     </joint>
 ''')
 out.append('  </xacro:macro>\n</robot>\n')

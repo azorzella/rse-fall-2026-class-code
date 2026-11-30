@@ -2,9 +2,9 @@
 <sdf version="1.9">
   <!-- 5 cm graspable cube with AprilTag 36h11 ID 1 on every face.
 
-       Size: the open Gen3 lite gripper is about 12.5 cm between fingertips,
-       and closes on a 5 cm cube about halfway through its stroke
-       (right_finger_bottom_joint ~ 0.52 of 0.85), leaving room to squeeze.
+       Size: the open gripper has 11 cm between its parallel pads, and
+       touches a 5 cm cube at right_finger_bottom_joint = 0.03 of its 0.05 m
+       stroke, leaving room to squeeze.
 
        Tag: the texture is the whole tag, including its one-cell white border,
        stretched over each 5 cm face. The black square, which is the size

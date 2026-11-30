@@ -55,7 +55,7 @@
     <joint name="right_finger_bottom_joint" value="0"/>
   </group_state>
   <group_state name="close" group="gripper">
-    <joint name="right_finger_bottom_joint" value="0.85"/>
+    <joint name="right_finger_bottom_joint" value="0.05"/>
   </group_state>
 
   <end_effector name="end_effector" parent_link="end_effector_link" group="gripper" parent_group="arm"/>
@@ -71,6 +71,7 @@
   <disable_collisions link1="end_effector_link" link2="upper_wrist_link" reason="Adjacent"/>
   <disable_collisions link1="forearm_link" link2="lower_wrist_link" reason="Adjacent"/>
   <disable_collisions link1="lower_wrist_link" link2="upper_wrist_link" reason="Adjacent"/>
+  <disable_collisions link1="camera_mast_link" link2="chassis_link" reason="Always"/>
   <disable_collisions link1="chassis_link" link2="lidar_link" reason="Always"/>
   <disable_collisions link1="chassis_link" link2="torso_link" reason="Always"/>
   <disable_collisions link1="arm_base_link" link2="camera_link" reason="Never"/>
@@ -99,7 +100,6 @@
   <disable_collisions link1="camera_link" link2="right_wheel_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="shoulder_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="torso_link" reason="Never"/>
-  <disable_collisions link1="camera_mast_link" link2="chassis_link" reason="Never"/>
   <disable_collisions link1="camera_mast_link" link2="front_caster_link" reason="Never"/>
   <disable_collisions link1="camera_mast_link" link2="left_wheel_link" reason="Never"/>
   <disable_collisions link1="camera_mast_link" link2="lidar_link" reason="Never"/>
