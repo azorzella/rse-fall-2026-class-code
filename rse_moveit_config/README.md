@@ -45,9 +45,15 @@ missing from "Available classes", the controller packages aren't installed.
 ## Run
 
 ```bash
-ros2 launch rse_gazebo office_manipulator.launch.py
+ros2 launch rse_gazebo warehouse_manipulator.launch.py    # or office_manipulator.launch.py
 ros2 launch rse_moveit_config move_group.launch.py        # rviz:=false to skip RViz
 ```
+
+The warehouse launch spawns the robot facing a pick table, with a 5 cm cube
+0.50 m ahead of `base_link`. Every face of the cube carries AprilTag 36h11 ID 1
+(0.04 m black square), and the cube is in view of the mast camera. In the
+office, the robot spawns at the west end and the cubes are on the south edge
+of the conference table, so drive there first.
 
 In RViz's MotionPlanning panel, pick the `arm` group, choose `ready` as the
 goal state, then Plan & Execute.

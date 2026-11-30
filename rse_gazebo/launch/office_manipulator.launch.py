@@ -1,5 +1,8 @@
 """Launch the office world with the RSE mobile manipulator.
 
+The world argument picks another world file from rse_gazebo/worlds;
+warehouse_manipulator.launch.py uses it for the warehouse pick table.
+
 Unlike office.launch.py, the robot is not baked into the world file. It is
 spawned from the robot_description that robot_state_publisher publishes, so
 Gazebo, RViz, and TF all come from the same xacro in rse_description.
@@ -14,7 +17,7 @@ from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -24,7 +27,8 @@ def generate_launch_description() -> LaunchDescription:
     description_share = Path(get_package_share_directory("rse_description"))
     ros_gz_share = Path(get_package_share_directory("ros_gz_sim"))
 
-    world_file = gazebo_share / "worlds" / "rse_office_manipulation.sdf"
+    world_file = PathJoinSubstitution([str(gazebo_share / "worlds"),
+                                       LaunchConfiguration("world")])
     bridge_file = gazebo_share / "config" / "bridge.yaml"
     rviz_config = gazebo_share / "rviz" / "rse_bot.rviz"
     robot_xacro = description_share / "urdf" / "rse_manipulator.urdf.xacro"
@@ -41,7 +45,7 @@ def generate_launch_description() -> LaunchDescription:
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(ros_gz_share / "launch" / "gz_sim.launch.py")),
-        launch_arguments={"gz_args": f"-r {world_file}"}.items(),
+        launch_arguments={"gz_args": ["-r ", world_file]}.items(),
     )
 
     robot_state_publisher = Node(
@@ -98,10 +102,12 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="true"),
         DeclareLaunchArgument("rviz", default_value="false"),
+        DeclareLaunchArgument("world", default_value="rse_office_manipulation.sdf",
+                              description="World file in rse_gazebo/worlds."),
         DeclareLaunchArgument("x", default_value="-8.4"),
         DeclareLaunchArgument("y", default_value="0.0"),
         DeclareLaunchArgument("yaw", default_value="0.0"),
-        # For model://apriltag_0 in the world file.
+        # For model:// includes (AprilTags, tagged cubes) in the world files.
         SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", str(gazebo_share / "models")),
         gazebo,
         robot_state_publisher,
