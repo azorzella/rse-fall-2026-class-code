@@ -71,7 +71,6 @@
   <disable_collisions link1="end_effector_link" link2="upper_wrist_link" reason="Adjacent"/>
   <disable_collisions link1="forearm_link" link2="lower_wrist_link" reason="Adjacent"/>
   <disable_collisions link1="lower_wrist_link" link2="upper_wrist_link" reason="Adjacent"/>
-  <disable_collisions link1="camera_mast_link" link2="chassis_link" reason="Always"/>
   <disable_collisions link1="chassis_link" link2="lidar_link" reason="Always"/>
   <disable_collisions link1="chassis_link" link2="torso_link" reason="Always"/>
   <disable_collisions link1="arm_base_link" link2="camera_link" reason="Never"/>
@@ -92,14 +91,20 @@
   <disable_collisions link1="arm_link" link2="right_wheel_link" reason="Never"/>
   <disable_collisions link1="arm_link" link2="torso_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="chassis_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="end_effector_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="forearm_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="front_caster_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="left_finger_prox_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="left_wheel_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="lower_wrist_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="rear_caster_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="right_finger_prox_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="right_wheel_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="shoulder_link" reason="Never"/>
   <disable_collisions link1="camera_link" link2="torso_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="upper_wrist_link" reason="Never"/>
+  <disable_collisions link1="camera_mast_link" link2="chassis_link" reason="Always"/>
   <disable_collisions link1="camera_mast_link" link2="front_caster_link" reason="Never"/>
   <disable_collisions link1="camera_mast_link" link2="left_wheel_link" reason="Never"/>
   <disable_collisions link1="camera_mast_link" link2="lidar_link" reason="Never"/>

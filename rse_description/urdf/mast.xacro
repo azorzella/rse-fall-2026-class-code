@@ -14,8 +14,8 @@
   <xacro:property name="torso_h" value="0.62"/>          <!-- deck to arm mounting plate -->
   <xacro:property name="cam_mast_x" value="-0.27"/>
   <xacro:property name="cam_mast_side" value="0.05"/>
-  <xacro:property name="cam_mast_h" value="1.22"/>       <!-- deck to camera -->
-  <xacro:property name="camera_pitch" value="0.75"/>     <!-- rad, positive = down -->
+  <xacro:property name="cam_mast_h" value="1.72"/>       <!-- deck to camera; sees over the arm when stowed -->
+  <xacro:property name="camera_pitch" value="0.90"/>     <!-- rad, positive = down -->
 
   <link name="torso_link">
     <visual>

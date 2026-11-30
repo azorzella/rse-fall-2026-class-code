@@ -7,7 +7,7 @@ One xacro describes the whole robot for RViz, Gazebo, and MoveIt.
 | Base | 0.60 x 0.45 m, drive wheels on the center axle, casters front and rear. `base_link` is on the axle, at wheel height. |
 | Lidar | Front of the deck. Same `/scan` topic and `lidar_link` frame as the original rse_bot. |
 | Torso | 0.62 m pedestal; the arm stands upright on its top plate. |
-| Camera mast | Camera 1.42 m up at the rear, tilted 0.75 rad down over the arm at the table workspace. Same `/camera/image_raw`, `/camera/camera_info`, and `camera_optical_frame` names as before. |
+| Camera mast | Camera 1.92 m up at the rear, tilted 0.90 rad down. With the arm stowed it sees the whole table workspace unobstructed; during a reach the arm blocks part of the view, so detect objects before reaching. Same `/camera/image_raw`, `/camera/camera_info`, and `camera_optical_frame` names as before. |
 | Arm | Simplified Kinova Gen3 lite: 6 DOF, with Kinova's kinematics, joint limits, masses, and joint names (`joint_1`..`joint_6`). |
 | Gripper | Parallel-jaw stand-in for the Gen3 lite's 2-finger gripper: flat pads on prismatic joints. One actuated joint, `right_finger_bottom_joint` (meters of travel per finger: 0 open with 11 cm between pads, 0.05 closed), with the left finger mimicking it. `tool_frame` sits between the pads, 1 cm short of the tips. |
 
