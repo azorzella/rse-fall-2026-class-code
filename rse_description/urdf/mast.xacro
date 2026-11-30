@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<!-- Upper body: a torso pedestal the arm stands on, and a taller camera mast
+     behind it.
+
+     Frame chain for the camera, worth tracing with tf2_echo:
+       base_link -> camera_mast_link -> camera_link -> camera_optical_frame
+     camera_link follows the ROS body convention (x forward, z up), tilted
+     down by camera_pitch. camera_optical_frame is the image convention
+     (z out of the lens, x right, y down) that CameraInfo and apriltag_ros
+     use. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="torso_x" value="0.12"/>
+  <xacro:property name="torso_side" value="0.14"/>
+  <xacro:property name="torso_h" value="0.62"/>          <!-- deck to arm mounting plate -->
+  <xacro:property name="cam_mast_x" value="-0.27"/>
+  <xacro:property name="cam_mast_side" value="0.05"/>
+  <xacro:property name="cam_mast_h" value="1.72"/>       <!-- deck to camera; sees over the arm when stowed -->
+  <xacro:property name="camera_pitch" value="0.90"/>     <!-- rad, positive = down -->
+
+  <link name="torso_link">
+    <visual>
+      <origin xyz="0 0 ${torso_h/2}"/>
+      <geometry><box size="${torso_side} ${torso_side} ${torso_h}"/></geometry>
+      <material name="mast_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${torso_h/2}"/>
+      <geometry><box size="${torso_side} ${torso_side} ${torso_h}"/></geometry>
+    </collision>
+    <xacro:box_inertial m="3.0" x="${torso_side}" y="${torso_side}" z="${torso_h}">
+      <origin xyz="0 0 ${torso_h/2}"/>
+    </xacro:box_inertial>
+  </link>
+  <joint name="torso_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="torso_link"/>
+    <origin xyz="${torso_x} 0 ${body_top}"/>
+  </joint>
+
+  <link name="camera_mast_link">
+    <visual>
+      <origin xyz="0 0 ${cam_mast_h/2}"/>
+      <geometry><box size="${cam_mast_side} ${cam_mast_side} ${cam_mast_h}"/></geometry>
+      <material name="mast_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${cam_mast_h/2}"/>
+      <geometry><box size="${cam_mast_side} ${cam_mast_side} ${cam_mast_h}"/></geometry>
+    </collision>
+    <xacro:box_inertial m="1.0" x="${cam_mast_side}" y="${cam_mast_side}" z="${cam_mast_h}">
+      <origin xyz="0 0 ${cam_mast_h/2}"/>
+    </xacro:box_inertial>
+  </link>
+  <joint name="camera_mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_mast_link"/>
+    <origin xyz="${cam_mast_x} 0 ${body_top}"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.04 0.08 0.04"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.04 0.08 0.04"/></geometry>
+    </collision>
+    <xacro:box_inertial m="0.1" x="0.04" y="0.08" z="0.04">
+      <origin xyz="0 0 0"/>
+    </xacro:box_inertial>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="camera_mast_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.035 0 ${cam_mast_h}" rpy="0 ${camera_pitch} 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin rpy="${-PI/2} 0 ${-PI/2}"/>
+  </joint>
+</robot>

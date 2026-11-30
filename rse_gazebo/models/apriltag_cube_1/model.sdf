@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 5 cm graspable cube with AprilTag 36h11 ID 1 on every face.
+
+       Size: the open gripper has 11 cm between its parallel pads, and
+       touches a 5 cm cube at right_finger_bottom_joint = 0.03 of its 0.05 m
+       stroke, leaving room to squeeze.
+
+       Tag: the texture is the whole tag, including its one-cell white border,
+       stretched over each 5 cm face. The black square, which is the size
+       apriltag_ros needs, is therefore 8/10 of the face: 0.04 m. -->
+  <model name="apriltag_cube_1">
+    <link name="link">
+      <inertial>
+        <mass>0.06</mass>
+        <!-- solid cube: m * s^2 / 6 -->
+        <inertia><ixx>2.5e-5</ixx><iyy>2.5e-5</iyy><izz>2.5e-5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0 0 0 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://apriltag_cube_1/materials/textures/tag36h11_1.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

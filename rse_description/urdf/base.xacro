@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<!-- Mobile base: larger footprint than the original rse_bot, drive wheels on
+     the center axle, casters front and rear.
+
+     base_link sits on the drive axle, midway between the wheels, at
+     wheel_radius above the floor. That is the point the base rotates about,
+     so odometry, Nav2, and TF all agree on it. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="wheel_radius" value="0.075"/>
+  <xacro:property name="wheel_width" value="0.04"/>
+  <xacro:property name="body_l" value="0.60"/>
+  <xacro:property name="body_w" value="0.45"/>
+  <xacro:property name="body_h" value="0.12"/>
+  <xacro:property name="body_z" value="0.065"/>   <!-- body center above base_link -->
+  <xacro:property name="body_top" value="${body_z + body_h/2}"/>
+  <xacro:property name="wheel_y" value="${body_w/2 + wheel_width/2 + 0.005}"/>
+  <xacro:property name="caster_r" value="0.035"/>
+  <xacro:property name="caster_x" value="0.25"/>
+
+  <!-- base_link is a bare frame on purpose: KDL (used by robot_state_publisher
+       and MoveIt) can't handle a root link with inertia. The body's geometry
+       and mass live on chassis_link, rigidly attached. -->
+  <link name="base_link"/>
+
+  <link name="chassis_link">
+    <visual>
+      <origin xyz="0 0 ${body_z}"/>
+      <geometry><box size="${body_l} ${body_w} ${body_h}"/></geometry>
+      <material name="body_blue"/>
+    </visual>
+    <!-- Bright front marker: the robot's +X direction. -->
+    <visual>
+      <origin xyz="${body_l/2 + 0.015} 0 ${body_z + 0.02}"/>
+      <geometry><box size="0.03 0.24 0.05"/></geometry>
+      <material name="front_orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${body_z}"/>
+      <geometry><box size="${body_l} ${body_w} ${body_h}"/></geometry>
+    </collision>
+    <xacro:box_inertial m="15.0" x="${body_l}" y="${body_w}" z="${body_h}">
+      <origin xyz="0 0 ${body_z}"/>
+    </xacro:box_inertial>
+  </link>
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+  </joint>
+
+  <xacro:macro name="drive_wheel" params="side y">
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="wheel_black"/>
+      </visual>
+      <collision>
+        <origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertial m="0.6" r="${wheel_radius}" h="${wheel_width}">
+        <origin rpy="${PI/2} 0 0"/>
+      </xacro:cylinder_inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="0 ${y} 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="20" velocity="20"/>
+    </joint>
+  </xacro:macro>
+  <xacro:drive_wheel side="left" y="${wheel_y}"/>
+  <xacro:drive_wheel side="right" y="${-wheel_y}"/>
+
+  <!-- Frictionless spheres standing in for swivel casters. Both touch the
+       floor exactly, so neither end of the base can dip. -->
+  <xacro:macro name="caster" params="name x">
+    <link name="${name}_caster_link">
+      <visual>
+        <geometry><sphere radius="${caster_r}"/></geometry>
+        <material name="sensor_dark"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${caster_r}"/></geometry>
+      </collision>
+      <xacro:sphere_inertial m="0.15" r="${caster_r}"/>
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_caster_link"/>
+      <origin xyz="${x} 0 ${caster_r - wheel_radius}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:caster name="front" x="${caster_x}"/>
+  <xacro:caster name="rear" x="${-caster_x}"/>
+
+  <!-- Planar lidar at the front of the deck. The torso and camera mast are
+       directly behind it, outside the +/-135 degree field of view. -->
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.045" length="0.055"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.045" length="0.055"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial m="0.12" r="0.045" h="0.055">
+      <origin xyz="0 0 0"/>
+    </xacro:cylinder_inertial>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.27 0 ${body_top + 0.0275}"/>
+  </joint>
+</robot>
