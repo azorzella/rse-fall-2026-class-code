@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- ros2_control interfaces for the arm and gripper only. The wheels stay on
+     Gazebo's DiffDrive system so /cmd_vel, /odom, twist_mux, and Nav2 work
+     exactly as they did on the original rse_bot.
+
+     Joint and interface names match Kinova's ros2_kortex driver, so the same
+     controllers (and MoveIt config) drive the lab's real Gen3 lite. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="position_joint" params="name initial">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${initial}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="rse_arm" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- Starts in the stow pose (see the SRDF's "stow" state). -->
+    <xacro:position_joint name="joint_1" initial="${STOW_J1}"/>
+    <xacro:position_joint name="joint_2" initial="${STOW_J2}"/>
+    <xacro:position_joint name="joint_3" initial="${STOW_J3}"/>
+    <xacro:position_joint name="joint_4" initial="${STOW_J4}"/>
+    <xacro:position_joint name="joint_5" initial="${STOW_J5}"/>
+    <xacro:position_joint name="joint_6" initial="${STOW_J6}"/>
+    <xacro:position_joint name="right_finger_bottom_joint" initial="0.0"/>
+    <!-- Mimics right_finger_bottom_joint (see its <mimic> in gen3_lite.xacro):
+         state only, Gazebo drives it. -->
+    <joint name="left_finger_bottom_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>
